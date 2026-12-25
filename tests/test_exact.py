@@ -80,18 +80,24 @@ def test_orthonormal_case_is_the_soft_threshold(z, alpha):
 
 def test_bootstrap_counts_all_256_samples_and_the_mirror():
     cy, cs = E.bootstrap_counts(), E.bootstrap_counts(swapped=True)
-    assert cy == (108, 36, 0, 24, 88)                         # nur x₁, nur x₂, beide, keines, nicht eindeutig
-    assert cs == (36, 108, 0, 24, 88)                         # mit y′ genau das Spiegelbild
+    assert cy == (136, 50, 0, 70, 0)                          # nur x₁, nur x₂, beide, keines, nicht eindeutig
+    assert cs == (50, 136, 0, 70, 0)                          # mit y′ genau das Spiegelbild
     assert sum(cy) == 256 == 4 ** 4
-    assert 88 == 4 + 6 * 14                                   # 4 Stichproben mit einer Zeile, 6·14 mit genau zwei verschiedenen Zeilen
-    used = 256 - cy[4]
-    assert (F(cy[0] + cy[2], used), F(cy[1] + cy[2], used)) == (F(9, 14), F(3, 14))
-    assert F(cy[0], cy[0] + cy[1]) == F(3, 4)
+    assert F(cy[0], cy[0] + cy[1]) == F(68, 93)
 
 
-def test_the_count_of_non_unique_samples_by_direct_enumeration():
-    n_two_or_fewer = sum(1 for idx in itertools.product(range(4), repeat=4) if len(set(idx)) < 3)
-    assert n_two_or_fewer == 88
+@pytest.mark.parametrize("swapped", [False, True])
+def test_lasso_is_unique_although_the_gram_matrix_is_singular_in_88_samples(swapped):
+    """88 der 256 Stichproben haben höchstens zwei verschiedene Zeilen: die Gram-Matrix ist dort singulär, das Lasso bei α = 2 aber eindeutig (anders als bei α = 1/4)."""
+    y = E.Y_SWAPPED if swapped else E.Y
+    singular = []
+    for idx in itertools.product(range(4), repeat=4):
+        G, c = E.gram_and_c([[E.X1[i] for i in idx], [E.X2[i] for i in idx]], [y[i] for i in idx], center=True)
+        if G[0][0] * G[1][1] - G[0][1] * G[1][0] == 0:
+            singular.append((idx, G, c))
+    assert len(singular) == 88 == 4 + 6 * 14 and all(len(set(idx)) < 3 for idx, _, _ in singular)     # 4 mit einer Zeile, 6·14 mit genau zwei verschiedenen
+    assert all(len(E.lasso_exact(G, c, F(2))) == 1 for _, G, c in singular)
+    assert any(len(E.lasso_exact(G, c, F(1, 4))) > 1 for _, G, c in singular)
 
 
 @pytest.mark.parametrize("a,q,verdict", [(F(2, 5), F(4, 5), "nicht gewählt"), (F(3, 5), F(6, 5), "gewählt"), (F(1, 2), F(1), "Rand")])

@@ -132,15 +132,17 @@ def hand_entry_points(swapped=False):
 
 def bootstrap_counts(swapped=False, alpha=F(2)):
     """Alle 4⁴ = 256 Bootstrap-Stichproben der vier Container (Zentrieren in jeder Stichprobe, ohne Standardisieren), Lasso bei α:
-    (nur x1, nur x2, beide, keines, nicht eindeutig). „Nicht eindeutig“: höchstens zwei verschiedene Zeilen (Gram-Matrix singulär), nicht gewertet."""
+    (nur x1, nur x2, beide, keines, nicht eindeutig). „Nicht eindeutig“: die Optimalitätsbedingungen haben mehr als eine Lösung (nicht gewertet).
+    Eine singuläre Gram-Matrix (höchstens zwei verschiedene Zeilen, 88 Stichproben) reicht dafür nicht: bei α = 2 ist auch dort jede Lösung eindeutig."""
     y = Y_SWAPPED if swapped else Y
-    only1 = only2 = both = none = degenerate = 0
+    only1 = only2 = both = none = ambiguous = 0
     for idx in itertools.product(range(4), repeat=4):
-        if len(set(idx)) < 3:
-            degenerate += 1
-            continue
         G, c = gram_and_c([[X1[i] for i in idx], [X2[i] for i in idx]], [y[i] for i in idx], center=True)
-        b = unique_solution(G, c, alpha)
+        sols = lasso_exact(G, c, alpha)
+        if len(sols) != 1:
+            ambiguous += 1
+            continue
+        b = sols[0]
         s1, s2 = b[0] != 0, b[1] != 0
         if s1 and s2:
             both += 1
@@ -150,7 +152,7 @@ def bootstrap_counts(swapped=False, alpha=F(2)):
             only2 += 1
         else:
             none += 1
-    return only1, only2, both, none, degenerate
+    return only1, only2, both, none, ambiguous
 
 
 def condition_q(a):

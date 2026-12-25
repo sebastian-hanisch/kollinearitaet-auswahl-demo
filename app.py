@@ -215,12 +215,12 @@ cnt_y, cnt_ys = _hand_boot(False), _hand_boot(True)
 st.markdown("**Der Bootstrap dieser vier Container, vollständig aufgezählt** (alle 4⁴ = 256 Stichproben, Lasso bei α = 2, in jeder Stichprobe zentriert; Zähleinheit: eine der 256 Bootstrap-Stichproben):")
 st.dataframe(
     pd.DataFrame(
-        [{"Daten": "y", "nur x₁": cnt_y[0], "nur x₂": cnt_y[1], "beide": cnt_y[2], "keines": cnt_y[3], "nicht eindeutig (höchstens zwei verschiedene Zeilen)": cnt_y[4]},
-         {"Daten": "y′ (Zeilen 3 und 4 vertauscht)", "nur x₁": cnt_ys[0], "nur x₂": cnt_ys[1], "beide": cnt_ys[2], "keines": cnt_ys[3], "nicht eindeutig (höchstens zwei verschiedene Zeilen)": cnt_ys[4]}]
+        [{"Daten": "y", "nur x₁": cnt_y[0], "nur x₂": cnt_y[1], "beide": cnt_y[2], "keines": cnt_y[3]},
+         {"Daten": "y′ (Zeilen 3 und 4 vertauscht)", "nur x₁": cnt_ys[0], "nur x₂": cnt_ys[1], "beide": cnt_ys[2], "keines": cnt_ys[3]}]
     ),
     hide_index=True, width="stretch",
 )
-st.caption(f"Mit y wählt der Bootstrap meist x₁ (nur x₁ in {cnt_y[0]} Stichproben, nur x₂ in {cnt_y[1]}), mit y′ meist x₂ (nur x₂ in {cnt_ys[1]}, nur x₁ in {cnt_ys[0]}): die Zählung ist ein Spiegel der Daten, nicht der Welt (x₁ und x₂ sind in der Konstruktion austauschbar).")
+st.caption(f"Mit y wählt der Bootstrap meist x₁ (nur x₁ in {cnt_y[0]} Stichproben, nur x₂ in {cnt_y[1]}), mit y′ meist x₂ (nur x₂ in {cnt_ys[1]}, nur x₁ in {cnt_ys[0]}): die Zählung ist ein Spiegel der Daten, nicht der Welt (x₁ und x₂ sind in der Konstruktion austauschbar). In 88 der 256 Stichproben kommen höchstens zwei verschiedene Zeilen vor: dort ist die Gram-Matrix singulär (Kleinste Quadrate nicht eindeutig), das Lasso bei α = 2 aber in jedem dieser Fälle eindeutig.")
 
 st.markdown("---")
 
@@ -372,7 +372,7 @@ with st.expander("📊 Vorgerechnet: 200 Originalstichproben je Zelle (große Z�
                      "Regel ≥ 0,8: genau x₁ / genau x₂ / beide (Bootstrap)": f"{C.pct(bt['only1_st'])} / {C.pct(bt['only2_st'])} / {C.pct(bt['both_st'])}"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     st.markdown("Rechenbeispiel der Schranke der Stabilitätsauswahl nach Meinshausen/Bühlmann (2010), die **Austauschbarkeit der Nichtprädiktoren** voraussetzt (hier nicht erfüllt): "
-                f"q = 7 gewählte von p = 10 und π = 0,8 geben q²/((2π − 1)p) = {ev.frac_text(ev.E.stability_bound(7, 10, ev.F(4, 5)))} ≈ 8,17, mehr als die 7 vorhandenen Attrappen: die Schranke sagt hier nichts.")
+                f"q_Λ = 7 gewählte von p = 10 Merkmalen und π = 0,8 geben q_Λ²/((2π − 1)p) = {ev.frac_text(ev.E.stability_bound(7, 10, ev.F(4, 5)))} ≈ 8,17, mehr als die 7 vorhandenen Attrappen: die Schranke sagt hier nichts.")
 
 st.markdown("---")
 
@@ -400,11 +400,11 @@ st.markdown(
     f"""
 | Annahme | Was passiert, wenn sie verletzt ist | Wo es weitergeht |
 |---|---|---|
-| **α ist fest.** Die Auswahlzahlen gelten für ein vorgegebenes α, nicht für ein je Stichprobe per Kreuzvalidierung gewähltes. | Die Wahl von α ist selbst verrauscht; hier nicht gemessen. Ein größeres α (Kreuzvalidierung: in S3 etwa 0,15 bis 0,2) wählt weniger, aber weiter viele Attrappen (Kontrollrechnung der README; die Kreuzvalidierungswerte sind nicht im Test). | {L('parameterwahl-demo')} (λ-Wahl) |
+| **α ist fest.** Die Auswahlzahlen gelten für ein vorgegebenes α, nicht für ein je Stichprobe per Kreuzvalidierung gewähltes. | Wie stark ein je Stichprobe gewähltes α schwankt, ist hier nicht gemessen. Ein größeres α (Kreuzvalidierung: in S3 etwa 0,15 bis 0,2) wählt weniger, aber weiter viele Attrappen (Kontrollrechnung der README; die Kreuzvalidierungswerte sind nicht im Test). | {L('parameterwahl-demo')} (λ-Wahl) |
 | **Die vorgerechneten Zählungen gelten für n = 100, p = 10, ρ = 0,95, σ = 2.** | Andere Reglerstellungen rechnet die App live mit kleinerer Wiederholungszahl; die README nennt nur die vorgerechneten Zellen. | – |
 | **Ein klar stärkeres Merkmal (Szenario S2).** | Dort stimmen Bootstrap und frische Stichproben überein: die Falle zeigt sich bei zwei gleich starken Zwillingen (S1, S3), nicht im Extremfall S2 (β = 2 gegen 0); Zwischenstufen sind nicht gemessen. Die Attrappe x₂ wird auch dann in etwa der Hälfte der Stichproben mitgewählt. | – |
 | **Nur kontinuierliche Merkmale.** | Redundante Dummy-Spalten (Rang kleiner als p) sind strukturelle Kollinearität. | {L('faktoren-codierung-demo')} |
-| **Tests und Intervalle nach der Auswahl.** | Ohne Korrektur sind sie nach einer Lasso-Auswahl nicht gültig (nach den gelesenen Quellen, hier **nicht** gemessen). | {L('modellwahl-demo')} |
+| **Tests und Intervalle nach der Auswahl.** | Ohne Korrektur ist den p-Werten nach einer datenabhängigen Auswahl nicht zu trauen; Lee u. a. (2016) geben für das Lasso ein korrigiertes Verfahren an (hier **nicht** gemessen). | {L('modellwahl-demo')} |
 | **Gaußsche Kleinste Quadrate.** | Gestraftes Logit, Zähldaten und andere Verteilungen sind nicht Teil dieser Demo. | – |
 """
 )
@@ -427,7 +427,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $S(z,\gamma)$ | weiche Schwelle $\operatorname{sign}(z)\,(\lvert z\rvert-\gamma)_+$ |
 | $q$ | Größe der Bedingung von Zhao/Yu |
 
-**Varianzaufblähung.** Mit $V = (X'X)^{-1}$ und zwei zentrierten Spalten gleicher Länge gilt für die Kleinste-Quadrate-Koeffizienten (Fehler $\mathrm{N}(0,\sigma^2)$):
+**Varianzaufblähung.** Mit $V = (X'X)^{-1}$ und zwei zentrierten Spalten mit Quadratsumme $\sum_i x_{ij}^2 = n$ (standardisiert, Teiler $n$) gilt für die Kleinste-Quadrate-Koeffizienten (Fehler $\mathrm{N}(0,\sigma^2)$):
 
 $$\operatorname{Var}(b_1) = \frac{\sigma^2}{n\,(1-\hat r^2)}, \qquad \operatorname{Corr}(b_1, b_2) = -\hat r .$$
 
@@ -441,6 +441,8 @@ Der **VIF** ist $\mathrm{VIF}_j = 1/(1-R_j^2)$ mit $R_j^2$ der Hilfsregression v
 
 $$\min_b \; \frac{1}{2n}\,\lVert y - Xb\rVert_2^2 + \alpha\Bigl(\ell\,\lVert b\rVert_1 + \frac{1-\ell}{2}\,\lVert b\rVert_2^2\Bigr).$$
 
+Für $\ell < 1$ ist das bei Zou und Hastie (2005) das „naive“ Elastic Net (ohne ihre Nachskalierung); Friedman, Hastie und Tibshirani (2010) machen diese Unterscheidung nicht.
+
 Koordinatenabstieg auf $(G, c)$:
 
 $$b_j \leftarrow \frac{S\bigl(c_j - \sum_{k\ne j} G_{jk} b_k,\; \alpha\ell\bigr)}{G_{jj} + \alpha(1-\ell)} .$$
@@ -451,9 +453,9 @@ Optimalität: $g = c - Gb$ erfüllt $g_j = \alpha\ell\,\operatorname{sign}(b_j) 
 
 $$q = \bigl\lvert C_{21}\, C_{11}^{-1}\, \operatorname{sign}(\beta_1) \bigr\rvert_\infty < 1 .$$
 
-Das ist nach Zhao/Yu (2006) „fast notwendig und hinreichend“ für Auswahlkonsistenz des Lasso. **Stabilitätsauswahl** (Meinshausen/Bühlmann 2010) zählt Häufigkeiten über Teilstichproben der Größe $n/2$; ihre Schranke für die erwartete Zahl falsch gewählter Merkmale $E(V) \le q^2/((2\pi-1)p)$ setzt Austauschbarkeit voraus.
+Das ist nach Zhao/Yu (2006) „fast notwendig und hinreichend“ für Auswahlkonsistenz des Lasso. Ihr Satz zur Hinlänglichkeit (Theorem 1) verlangt dabei eine Strafe, die mit $n$ sinkt, aber langsamer als $1/\sqrt{n}$; die Messung zur Bedingung in der README hält $\alpha = 0{,}1$ fest und prüft den Satz deshalb nicht selbst. **Stabilitätsauswahl** (Meinshausen/Bühlmann 2010) zählt Häufigkeiten über Teilstichproben der Größe $n/2$; ihre Schranke für die erwartete Zahl falsch gewählter Merkmale $E(V) \le q_\Lambda^2/((2\pi-1)p)$ ($q_\Lambda$: mittlere Zahl gewählter Merkmale, nicht das $q$ oben; $\pi$: Schwelle) setzt Austauschbarkeit voraus und dass das Verfahren nicht schlechter als Raten wählt.
 
-**Konventionen im Vergleich.** Konventionstabelle (die Form der Strafe ist je Quelle verschieden; ESL schreibt den Faktor $\tfrac12$ in die Lagrange-Form, Tibshirani 1996 die Nebenbedingungsform mit standardisierten Merkmalen):
+**Konventionen im Vergleich.** Konventionstabelle (die Form der Strafe ist je Quelle verschieden; ESL schreibt den Faktor $\tfrac12$ in die Lagrange-Form (Gl. 3.52), Tibshirani (2011) gibt das Lasso mit standardisierten Merkmalen als Strafform ohne diesen Faktor und als gleichwertige Nebenbedingungsform an):
 
 | Größe | diese Demo | Hinweis |
 |---|---|---|
@@ -462,9 +464,10 @@ Das ist nach Zhao/Yu (2006) „fast notwendig und hinreichend“ für Auswahlkon
 | $p$ | Merkmale ohne Achsenabschnitt | in Demos zu Kleinste Quadrate mit Achsenabschnitt zählt $p$ eine Spalte mehr |
 | Korrelation | Stichprobe bei Rechnungen an einer Stichprobe, Bevölkerung bei Formeln (für die Stichprobe nur näherungsweise) | der VIF der Stichprobe streut um die Formel mit der Bevölkerungskorrelation |
 
-**Literatur** (nach Quellenberichten zitiert): James u. a., *An Introduction to Statistical Learning*, 2. Aufl., Abschn. 3.3.3, S. 102 (VIF). Hastie/Tibshirani/Friedman, *The Elements of Statistical Learning*, Abschn. 3.2 (S. 54 f.), 3.4.2 und Kapitel 18 (S. 662).
-Tibshirani 1996, *Regression Shrinkage and Selection via the Lasso*, JRSS B 58. Friedman/Hastie/Tibshirani 2010, *Regularization Paths for Generalized Linear Models via Coordinate Descent*, J. Stat. Softw. 33(1), Gl. 5 und 6. Zhao/Yu 2006, *On Model Selection Consistency of Lasso*, JMLR 7, 2541–2563.
-Meinshausen/Bühlmann 2010, *Stability Selection*, JRSS B 72.
+**Literatur.** James u. a., *An Introduction to Statistical Learning*, 2. Aufl., Abschn. 3.3.3, S. 102 (VIF). Hastie/Tibshirani/Friedman, *The Elements of Statistical Learning*, Abschn. 3.2 (S. 54 f.), 3.4.2 und Kapitel 18 (S. 662).
+Tibshirani 2011, *Regression shrinkage and selection via the lasso: a retrospective*, JRSS B 73, 273–282. Zou/Hastie 2005, *Regularization and variable selection via the elastic net*, JRSS B 67, 301–320.
+Friedman/Hastie/Tibshirani 2010, *Regularization Paths for Generalized Linear Models via Coordinate Descent*, J. Stat. Softw. 33(1), Gl. 5 und 6. Zhao/Yu 2006, *On Model Selection Consistency of Lasso*, JMLR 7, 2541–2563.
+Meinshausen/Bühlmann 2010, *Stability Selection* (arXiv:0809.2932; JRSS B 72). Lee/Sun/Sun/Taylor 2016, *Exact post-selection inference, with application to the lasso*, Ann. Statist. 44(3), 907–927.
         """
     )
 

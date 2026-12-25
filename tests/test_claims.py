@@ -297,7 +297,7 @@ def test_b12_probability_falls_with_n_for_q_below_one_and_rises_above_one_in_the
 def test_b13_hand_example_numbers():
     r = E.hand_report()
     assert (r["vif"], r["var_sum"], r["var_diff"], r["b"], r["sse"]) == (F(25, 9), F(1, 18), F(1, 2), [F(11, 18), F(1, 9)], F(1, 9))
-    assert E.hand_report(True)["b"] == [F(1, 9), F(11, 18)] and E.bootstrap_counts() == (108, 36, 0, 24, 88)
+    assert E.hand_report(True)["b"] == [F(1, 9), F(11, 18)] and E.bootstrap_counts() == (136, 50, 0, 70, 0)
 
 
 def test_b13_stability_bound_example():
