@@ -101,6 +101,17 @@ Stichproben- gegen Bevölkerungskorrelation).
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/zwei-fast-gleiche-angaben-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Zwei Angaben, die fast dasselbe messen, sind wie zwei Helfer, die fast nur gemeinsam auftreten: Man sieht gut, was beide zusammen bewirken, aber schlecht, was jeder allein beiträgt. Sortiert ein Rechenverfahren namens **Lasso** Angaben aus, behält es oft nur eine der beiden, und welche, hängt vom gerade vorliegenden Datensatz ab. Aus demselben Datensatz neue Abwandlungen zu ziehen (**Bootstrap**), klärt das nicht: Selbst wenn beide gleich stark wirken, kann es eine der beiden klar bevorzugen, was neue Datensätze nicht tun. Hier sehen Sie das an erfundenen Containerdaten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/zwei-fast-gleiche-angaben-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert es", expanded=True):
     st.markdown(
         """
@@ -412,6 +423,23 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/zwei-fast-gleiche-angaben-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $n$ erfundene Container mit $p$ Merkmalen, von denen $x_1$ und $x_2$ stark korreliert sind, und eine Antwort $y$. Gesucht ist, wie genau die Koeffizienten bestimmt sind und welche das Lasso auf null setzt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $n$, $p$ | Zahl der Container und der Merkmale |
+| $x_1$, $x_2$ | die beiden fast gleichen Merkmale |
+| $\rho$, $\hat r$ | ihre Korrelation im Modell und in der Stichprobe |
+| $b_j$ | geschätzte Wirkung (Koeffizient) des Merkmals $j$ |
+| $\alpha$, $\ell$ | Stärke der Strafe und Mischung (1 ist das Lasso) |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/zwei-fast-gleiche-angaben-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben sind $n$ Container mit zentrierter Antwort $y \in \mathbb{R}^n$ (Verweilzeit in Tagen) und $p$ Merkmalen (Spalten von $X$); gesucht sind Koeffizienten $b$, ihre Unsicherheit und, beim Lasso, welche Koeffizienten null sind.
